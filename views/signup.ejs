@@ -19,19 +19,21 @@
             <header class="card-header">
                 <div class="brand-logo" aria-hidden="true"><span class="logo-icon"></span></div>
                 <h1 id="signup-heading">Create your account</h1>
-                <p class="subtitle">Join as a student — fast, secure, and beautiful.</p>
+                <p class="subtitle">Join as a student — fast, secure, and easy to manage.</p>
             </header>
 
             <form class="signup-form" action="/postit" method="post" id="signupForm" novalidate>
-                <div style="display:flex;gap:12px;">
-                    <div class="form-group" style="flex:1;">
+                <div id="formMessage" class="form-message" hidden></div>
+
+                <div class="two-column">
+                    <div class="form-group">
                         <label for="first_name">First name</label>
                         <div class="input-wrapper">
                             <input id="first_name" name="first_name" type="text" placeholder="Jane" required minlength="2" />
                         </div>
                     </div>
 
-                    <div class="form-group" style="flex:1;">
+                    <div class="form-group">
                         <label for="last_name">Last name</label>
                         <div class="input-wrapper">
                             <input id="last_name" name="last_name" type="text" placeholder="Doe" required minlength="2" />
@@ -56,7 +58,7 @@
                 <div class="form-group">
                     <label for="intro">Short intro (optional)</label>
                     <div class="input-wrapper">
-                        <textarea id="intro" name="intro" rows="4" placeholder="Tell us a little about yourself..." style="resize:vertical;padding:12px;border-radius:12px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text-main);"></textarea>
+                        <textarea id="intro" name="intro" rows="4" placeholder="Tell us a little about yourself..."></textarea>
                     </div>
                 </div>
 
@@ -71,26 +73,24 @@
                 <div class="form-group">
                     <label for="confirm_password">Confirm password</label>
                     <div class="input-wrapper">
-                        <input id="confirm_password" type="password" placeholder="Repeat your password" required minlength="8" />
+                        <input id="confirm_password" name="confirm_password" type="password" placeholder="Repeat your password" required minlength="8" />
                     </div>
                 </div>
 
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-                    <div class="form-group" style="flex:1;">
-                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text-label);font-weight:600;">
-                            <input type="hidden" name="active_status" value="false" />
-                            <input id="active_status" name="active_status" type="checkbox" value="true" checked />
-                            <span style="color:var(--text-label);">Active account</span>
-                        </label>
-                    </div>
-
-                    <button type="submit" class="submit-btn" id="submitBtn">
-                        <span>Create account</span>
-                        <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </button>
+                <div class="options-row">
+                    <label class="checkbox-row" for="active_status">
+                        <input type="hidden" name="active_status" value="false" />
+                        <input id="active_status" name="active_status" type="checkbox" value="true" checked />
+                        <span>Active account</span>
+                    </label>
                 </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span>Create account</span>
+                    <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
 
                 <div class="card-footer">
                     <p>Already have an account? <a class="link" href="/login">Sign in</a></p>
@@ -100,39 +100,49 @@
     </main>
 
     <script>
-        (function () {
-            const toggle = document.getElementById('togglePassword');
-            const pwd = document.getElementById('password');
-            const confirm = document.getElementById('confirm_password');
-            const form = document.getElementById('signupForm');
+        // (function () {
+        //     const toggle = document.getElementById('togglePassword');
+        //     const pwd = document.getElementById('password');
+        //     const confirm = document.getElementById('confirm_password');
+        //     const form = document.getElementById('signupForm');
+        //     const messageBox = document.getElementById('formMessage');
 
-            toggle.addEventListener('click', () => {
-                const type = pwd.type === 'password' ? 'text' : 'password';
-                pwd.type = type;
-                confirm.type = type;
-                toggle.textContent = type === 'password' ? 'Show' : 'Hide';
-            });
+        //     if (toggle && pwd && confirm) {
+        //         toggle.addEventListener('click', () => {
+        //             const type = pwd.type === 'password' ? 'text' : 'password';
+        //             pwd.type = type;
+        //             confirm.type = type;
+        //             toggle.textContent = type === 'password' ? 'Show' : 'Hide';
+        //         });
+        //     }
 
-            // Simple client-side validation to mirror server rules
-            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+        //     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
-            form.addEventListener('submit', (e) => {
-                const errors = [];
-                if (!passwordRegex.test(pwd.value)) {
-                    errors.push('Password must be 8+ chars and include upper, lower, number, and special char.');
-                }
-                if (pwd.value !== confirm.value) {
-                    errors.push('Passwords do not match.');
-                }
+        //     form.addEventListener('submit', (e) => {
+        //         const errors = [];
 
-                if (errors.length) {
-                    e.preventDefault();
-                    alert(errors.join('\n'));
-                }
-            });
-        })();
+        //         if (!passwordRegex.test(pwd.value)) {
+        //             errors.push('Password must be 8+ characters and include upper, lower, number, and a special character.');
+        //         }
+
+        //         if (pwd.value !== confirm.value) {
+        //             errors.push('Passwords do not match.');
+        //         }
+
+        //         if (errors.length) {
+        //             e.preventDefault();
+        //             messageBox.textContent = errors.join('\n');
+        //             messageBox.className = 'form-message error';
+        //             messageBox.hidden = false;
+        //             messageBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        //         } else {
+        //             messageBox.textContent = 'Your account is being created...';
+        //             messageBox.className = 'form-message success';
+        //             messageBox.hidden = false;
+        //         }
+        //     });
+        // })();
     </script>
-
 </body>
 
 </html>

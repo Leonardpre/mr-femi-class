@@ -1,56 +1,42 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-
 const studentSchema = mongoose.Schema({
     first_name: { type: String, required: true, minlength: 2, maxlength: 100 },
     last_name: { type: String, required: true, minlength: 2, maxlength: 100 },
     email: { type: String, required: true, unique: true },
-    active_status: { type: Boolean, required: true, default: true },
+    active_status: { type: Boolean, default: false },
     student_id: { type: String, required: true },
+    password: { type: String, required: true, minlength: 8 },
     intro: { type: String, maxlength: 1000 },
-    password: {
-        type: String,
-        required: true,
-        minlength: 8,
-        validate: {
-            validator: function (value) {
-                return passwordRegex.test(value);
-            },
-            message: 'Password must be at least 8 characters long and include uppercase, lowercase, a number, and a special character.'
-        }
-    }
 });
 
-studentSchema.pre('save', async function (next) {
+studentSchema.pre('save', async function () {
     try {
-        if (!this.isModified('password')) return next();
+        if (!this.isModified('password')) return;
 
         const salt = await bcrypt.genSalt(10);
         this.password = await bcrypt.hash(this.password, salt);
-        next();
     } catch (error) {
-        next(error);
+        throw error;
     }
 });
 
-studentSchema.pre('findOneAndUpdate', async function (next) {
+studentSchema.pre('findOneAndUpdate', async function () {
     try {
         const update = this.getUpdate();
 
-        if (!update || !update.password) return next();
+        if (!update || !update.password) return;
 
-        if (!passwordRegex.test(update.password)) {
-            const error = new Error('Password must be at least 8 characters long and include uppercase, lowercase, a number, and a special character.');
-            return next(error);
+        if (update.password && update.password.length < 8) {
+            throw new Error('Password must be at least 8 characters long');
         }
 
         const salt = await bcrypt.genSalt(10);
         update.password = await bcrypt.hash(update.password, salt);
-        next();
+        this.setUpdate(update);
     } catch (error) {
-        next(error);
+        throw error;
     }
 });
 
